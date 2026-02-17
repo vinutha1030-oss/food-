@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DesiFeast | Premium Indian Food Delivery</title>
+    <style>
+        :root {
+            --primary: #e63946;
+            --saffron: #ff9933;
+            --veg: #2d6a4f;
+            --nonveg: #941b0c;
+            --dark: #1a1a1a;
+            --light: #f8f9fa;
+        }
+
+        body, html { margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; background: var(--light); overflow-x: hidden; }
+
+        /* --- AUTH SECTION --- */
+        #auth-page {
+            height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1589302168068-964664d93dc0?q=80&w=1500&auto=format&fit=crop');
+            background-size: cover; position: fixed; z-index: 3000;
+        }
+
+        .auth-card { background: white; padding: 40px; border-radius: 20px; width: 90%; max-width: 400px; text-align: center; }
+        .auth-input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+        .auth-btn { width: 100%; padding: 12px; background: var(--saffron); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            background: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100;
+        }
+
+        .search-container { padding: 15px 5%; background: white; display: flex; gap: 10px; }
+        #search-input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; outline: none; }
+
+        /* --- CART SIDEBAR --- */
+        #cart-sidebar {
+            position: fixed; right: -400px; top: 0; width: 350px; height: 100vh;
+            background: white; box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            z-index: 2000; transition: 0.4s; display: flex; flex-direction: column;
+        }
+        #cart-sidebar.active { right: 0; }
+        .cart-header { padding: 20px; background: var(--dark); color: white; display: flex; justify-content: space-between; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+        .cart-footer { padding: 20px; border-top: 1px solid #eee; }
+
+        /* --- MENU GRID --- */
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; padding: 20px 5%; }
+        .food-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.08); transition: 0.3s; }
+        .food-card img { width: 100%; height: 180px; object-fit: cover; }
+        .card-body { padding: 15px; }
+        .tag { font-size: 0.7rem; font-weight: bold; padding: 3px 8px; border-radius: 4px; display: inline-block; margin-bottom: 5px; }
+        .tag-veg { color: var(--veg); border: 1px solid var(--veg); }
+        .tag-non { color: var(--nonveg); border: 1px solid var(--nonveg); }
+        
+        .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .add-btn { background: white; border: 1px solid var(--primary); color: var(--primary); padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        
+        .cart-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; position: relative; }
+        #cart-count { position: absolute; top: -5px; right: -5px; background: var(--saffron); border-radius: 50%; padding: 2px 6px; font-size: 10px; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <section id="auth-page">
+        <div class="auth-card">
+            <h1 style="color:var(--saffron); margin:0;">DesiFeast</h1>
+            <input type="text" class="auth-input" placeholder="Email/Mobile">
+            <input type="password" class="auth-input" placeholder="Password">
+            <button class="auth-btn" onclick="login()">Enter Food Paradise</button>
+        </div>
+    </section>
+
+    <div id="cart-sidebar">
+        <div class="cart-header">
+            <h3>Your Plate</h3>
+            <button onclick="toggleCart()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">×</button>
+        </div>
+        <div class="cart-items" id="cart-list">
+            <p style="text-align:center; color:#999;">Your plate is empty...</p>
+        </div>
+        <div class="cart-footer">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span>Total:</span>
+                <span id="cart-total" style="font-weight:bold; font-size:1.2rem;">₹0</span>
+            </div>
+            <button class="auth-btn" style="background:var(--veg);" onclick="alert('Proceeding to Payment!')">Checkout Now</button>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        <header>
+            <div style="font-size: 1.6rem; font-weight: 800; color: var(--primary);">DesiFeast</div>
+            <button class="cart-btn" onclick="toggleCart()">
+                🛒 Cart <span id="cart-count">0</span>
+            </button>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search for Biryani, Paneer, Dosa..." onkeyup="searchFood()">
+        </div>
+
+        <div style="padding: 10px 5%; display: flex; gap: 10px; overflow-x: auto;">
+            <button class="add-btn" onclick="filterMenu('all')">All</button>
+            <button class="add-btn" style="color:var(--veg); border-color:var(--veg)" onclick="filterMenu('veg')">Veg Only</button>
+            <button class="add-btn" style="color:var(--nonveg); border-color:var(--nonveg)" onclick="filterMenu('non-veg')">Non-Veg</button>
+        </div>
+
+        <main class="menu-grid" id="menu-container"></main>
+    </div>
+
+    <script>
+        const foodData = [
+            // 20 VEG
+            { id:1, name: "Paneer Butter Masala", type: "veg", price: 280, img: "https://images.unsplash.com/photo-1567184109191-378ec2ea274a?w=500" },
+            { id:2, name: "Dal Makhani", type: "veg", price: 220, img: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500" },
+            { id:3, name: "Chole Bhature", type: "veg", price: 150, img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=500" },
+            { id:4, name: "Palak Paneer", type: "veg", price: 260, img: "https://images.unsplash.com/photo-1613292443284-8d10ef9383fe?w=500" },
+            { id:5, name: "Masala Dosa", type: "veg", price: 90, img: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500" },
+            { id:6, name: "Veg Biryani", type: "veg", price: 230, img: "https://images.unsplash.com/photo-1563379091339-03b17af4a4f9?w=500" },
+            { id:7, name: "Malai Kofta", type: "veg", price: 310, img: "https://images.unsplash.com/photo-1601050633647-81a31711eaa9?w=500" },
+            { id:8, name: "Pav Bhaji", type: "veg", price: 140, img: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=500" },
+            { id:9, name: "Aloo Gobhi", type: "veg", price: 180, img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500" },
+            { id:10, name: "Paneer Tikka", type: "veg", price: 320, img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=500" },
+            { id:11, name: "Rajma Chawal", type: "veg", price: 160, img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=500" },
+            { id:12, name: "Bhindi Masala", type: "veg", price: 170, img: "https://images.unsplash.com/photo-1515516969-d4008cc6241a?w=500" },
+            { id:13, name: "Mix Veg", type: "veg", price: 190, img: "https://images.unsplash.com/photo-1515516969-d4008cc6241a?w=500" },
+            { id:14, name: "Veg Hakka Noodles", type: "veg", price: 210, img: "https://images.unsplash.com/photo-158503222665a-719b3541ee99?w=500" },
+            { id:15, name: "Gobi Manchurian", type: "veg", price: 180, img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500" },
+            { id:16, name: "Mushroom Masala", type: "veg", price: 290, img: "https://images.unsplash.com/photo-1515516969-d4008cc6241a?w=500" },
+            { id:17, name: "Dahi Vada", type: "veg", price: 110, img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=500" },
+            { id:18, name: "Baingan Bharta", type: "veg", price: 200, img: "https://images.unsplash.com/photo-1596797038530-2c39fa8024c7?w=500" },
+            { id:19, name: "Veg Kofta", type: "veg", price: 260, img: "https://images.unsplash.com/photo-1601050633647-81a31711eaa9?w=500" },
+            { id:20, name: "Pani Puri (12pc)", type: "veg", price: 80, img: "https://images.unsplash.com/photo-1601050633647-81a31711eaa9?w=500" },
+            
+            // 20 NON-VEG
+            { id:21, name: "Butter Chicken", type: "non-veg", price: 380, img: "https://images.unsplash.com/photo-1603894584714-748240409d6c?w=500" },
+            { id:22, name: "Chicken Biryani", type: "non-veg", price: 340, img: "https://images.unsplash.com/photo-1589187151032-573a91317445?w=500" },
+            { id:23, name: "Mutton Rogan Josh", type: "non-veg", price: 460, img: "https://images.unsplash.com/photo-1545241047-6083a3684587?w=500" },
+            { id:24, name: "Chicken Tikka", type: "non-veg", price: 330, img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=500" },
+            { id:25, name: "Fish Curry", type: "non-veg", price: 420, img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=500" },
+            { id:26, name: "Egg Masala", type: "non-veg", price: 190, img: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500" },
+            { id:27, name: "Mutton Biryani", type: "non-veg", price: 490, img: "https://images.unsplash.com/photo-1563379091339-03b17af4a4f9?w=500" },
+            { id:28, name: "Chicken Kadhai", type: "non-veg", price: 350, img: "https://images.unsplash.com/photo-1603894584714-748240409d6c?w=500" },
+            { id:29, name: "Tandoori Chicken", type: "non-veg", price: 480, img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=500" },
+            { id:30, name: "Prawns Fry", type: "non-veg", price: 540, img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500" },
+            { id:31, name: "Chicken 65", type: "non-veg", price: 260, img: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=500" },
+            { id:32, name: "Chicken Korma", type: "non-veg", price: 370, img: "https://images.unsplash.com/photo-1603894584714-748240409d6c?w=500" },
+            { id:33, name: "Seekh Kebab", type: "non-veg", price: 390, img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=500" },
+            { id:34, name: "Tangdi Kebab", type: "non-veg", price: 350, img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=500" },
+            { id:35, name: "Chicken Bhuna", type: "non-veg", price: 330, img: "https://images.unsplash.com/photo-1603894584714-748240409d6c?w=500" },
+            { id:36, name: "Egg Biryani", type: "non-veg", price: 210, img: "https://images.unsplash.com/photo-1589187151032-573a91317445?w=500" },
+            { id:37, name: "Chicken Do Pyaza", type: "non-veg", price: 340, img: "https://images.unsplash.com/photo-1603894584714-748240409d6c?w=500" },
+            { id:38, name: "Keema Pav", type: "non-veg", price: 250, img: "https://images.unsplash.com/photo-1545241047-6083a3684587?w=500" },
+            { id:39, name: "Chicken Handi", type: "non-veg", price: 360, img: "https://images.unsplash.com/photo-1603894584714-748240409d6c?w=500" },
+            { id:40, name: "Fish Tikka", type: "non-veg", price: 410, img: "https://images.unsplash.com/photo-1626074353765-517a681e40be?w=500" }
+        ];
+
+        let cart = [];
+
+        function login() {
+            document.getElementById('auth-page').style.display = 'none';
+            document.getElementById('main-app').classList.remove('hidden');
+            renderMenu(foodData);
+        }
+
+        function renderMenu(items) {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = items.map(item => `
+                <div class="food-card">
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="card-body">
+                        <span class="tag ${item.type === 'veg' ? 'tag-veg' : 'tag-non'}">${item.type === 'veg' ? '▣ VEG' : '▣ NON-VEG'}</span>
+                        <h3>${item.name}</h3>
+                        <div class="price-row">
+                            <span style="font-weight:bold; font-size:1.1rem;">₹${item.price}</span>
+                            <button class="add-btn" onclick="addToCart(${item.id})">ADD</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const item = foodData.find(f => f.id === id);
+            cart.push(item);
+            updateCart();
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const cartList = document.getElementById('cart-list');
+            const totalEl = document.getElementById('cart-total');
+            
+            if (cart.length === 0) {
+                cartList.innerHTML = '<p style="text-align:center; color:#999;">Your plate is empty...</p>';
+                totalEl.innerText = '₹0';
+                return;
+            }
+
+            let total = 0;
+            cartList.innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:5px;">
+                        <span>${item.name}</span>
+                        <span>₹${item.price} <button onclick="removeItem(${index})" style="color:red; border:none; background:none; cursor:pointer;">×</button></span>
+                    </div>
+                `;
+            }).join('');
+            totalEl.innerText = '₹' + total;
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-sidebar').classList.toggle('active');
+        }
+
+        function searchFood() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filtered = foodData.filter(f => f.name.toLowerCase().includes(query));
+            renderMenu(filtered);
+        }
+
+        function filterMenu(type) {
+            if(type === 'all') renderMenu(foodData);
+            else renderMenu(foodData.filter(f => f.type === type));
+        }
+    </script>
+</body>
+</html>
